@@ -25,6 +25,8 @@ small{font-size:11px;letter-spacing:2px;color:#d7e6ff;font-weight:700}
 h2{font:600 clamp(28px,7vw,39px)/1.16 Georgia,serif;text-wrap:balance;margin:15px 0 20px}
 #hear{background:#ffcf80;color:#252e42;margin:auto;border-radius:30px;padding:0 19px;font-size:15px}
 h3{font-size:16px;margin:23px 0 12px}
+#reveal{width:100%;justify-content:center;min-height:54px}
+#search{border:1px solid #ccc;border-radius:12px}
 #answers{display:grid;gap:10px}
 #answers button{background:white;border:1px solid #deddd9;box-shadow:0 2px 0 #e8e5de;text-align:left;justify-content:start;padding:11px 15px;gap:15px;min-height:57px;font-weight:500;opacity:1}
 #answers b{display:grid;place-items:center;min-width:30px;height:30px;background:#f0f2f6;border-radius:9px;font-size:14px}
@@ -81,7 +83,8 @@ em{display:block;font-style:normal;font-weight:400;font-size:14px;color:#52647a}
 </article>
 <p id="error" role="alert"></p>
 <h3 id="prompt">Was heißt das auf Deutsch?</h3>
-<div id="answers"></div>
+<button class="primary" id="reveal" aria-controls="answers">Antworten anzeigen</button>
+<div id="answers" hidden></div>
 <div class="row" id="footer"><span id="feedback" aria-live="polite"></span><button id="skip">Weiß ich nicht</button><button id="next" hidden>Weiter →</button></div>
 <p id="warning"></p>
 <div id="offline" style="text-align:center;font-size:13px;color:#52647a"></div></main>
@@ -89,169 +92,577 @@ em{display:block;font-style:normal;font-weight:400;font-size:14px;color:#52647a}
 <details><summary>Lernstand sichern oder übertragen</summary>
 <p>Der Lernstand bleibt lokal in dieser App. Kopiere den Code in deine Notizen oder füge ihn auf einem anderen Gerät ein. Beim Übernehmen bleiben bisherige Erfolge erhalten.</p>
 <input aria-label="Lerncode" id="code" spellcheck="false"><div class="row"><button id="copy" class="light">Kopieren</button><button id="apply" class="primary">Übernehmen</button></div><p id="notice" role="status"></p></details>
-<p id="voiceError" role="alert"></p><p id="total"></p><div id="list"></div></dialog>
+<p id="voiceError" role="alert"></p><p id="total"></p><input id="search" type="search" placeholder="Deutsch oder Russisch suchen" aria-label="Sätze suchen">
+<div id="list"></div></dialog>
 <script>
+// Die Position ist die Lern-ID. Neue Gruppen immer am Ende ergänzen.
 const data=[
-  [
-    "Я хочу есть.",
-    "Ich habe Hunger."
-  ],
-  [
-    "Что ты хочешь есть?",
-    "Was willst du essen?"
-  ],
-  [
-    "Поиграем?",
-    "Sollen wir spielen?"
-  ],
-  [
-    "У меня всё хорошо.",
-    "Mir geht’s gut."
-  ],
-  [
-    "Куда мы едем?",
-    "Wohin fahren wir?"
-  ],
-  [
-    "Я хочу пить.",
-    "Ich habe Durst."
-  ],
-  [
-    "Ты хочешь чай?",
-    "Möchtest du Tee?"
-  ],
-  [
-    "Что у нас на ужин?",
-    "Was gibt’s zum Abendessen?"
-  ],
-  [
-    "Очень вкусно!",
-    "Das schmeckt sehr gut!"
-  ],
-  [
-    "Можно мне воды?",
-    "Kann ich Wasser haben?"
-  ],
-  [
-    "Приятного аппетита!",
-    "Guten Appetit!"
-  ],
-  [
-    "Давай готовить вместе.",
-    "Lass uns zusammen kochen."
-  ],
-  [
-    "Как дела?",
-    "Wie geht’s?"
-  ],
-  [
-    "Доброе утро!",
-    "Guten Morgen!"
-  ],
-  [
-    "Спокойной ночи!",
-    "Gute Nacht!"
-  ],
-  [
-    "До завтра!",
-    "Bis morgen!"
-  ],
-  [
-    "Как тебя зовут?",
-    "Wie heißt du?"
-  ],
-  [
-    "Меня зовут Бастиан.",
-    "Ich heiße Bastian."
-  ],
-  [
-    "Большое спасибо!",
-    "Vielen Dank!"
-  ],
-  [
-    "Извини.",
-    "Entschuldige."
-  ],
-  [
-    "Я не понимаю.",
-    "Ich verstehe nicht."
-  ],
-  [
-    "Повтори, пожалуйста.",
-    "Wiederhol das bitte."
-  ],
-  [
-    "Говори помедленнее, пожалуйста.",
-    "Sprich bitte etwas langsamer."
-  ],
-  [
-    "Что это значит?",
-    "Was bedeutet das?"
-  ],
-  [
-    "Где ты?",
-    "Wo bist du?"
-  ],
-  [
-    "Я дома.",
-    "Ich bin zu Hause."
-  ],
-  [
-    "Когда ты придёшь?",
-    "Wann kommst du?"
-  ],
-  [
-    "Сколько сейчас времени?",
-    "Wie spät ist es?"
-  ],
-  [
-    "Пора идти.",
-    "Wir müssen los."
-  ],
-  [
-    "Подожди минутку.",
-    "Warte kurz."
-  ],
-  [
-    "Пойдём гулять?",
-    "Wollen wir spazieren gehen?"
-  ],
-  [
-    "Во что будем играть?",
-    "Was wollen wir spielen?"
-  ],
-  [
-    "Давай посмотрим фильм.",
-    "Lass uns einen Film schauen."
-  ],
-  [
-    "Что ты делаешь?",
-    "Was machst du?"
-  ],
-  [
-    "Ты мне поможешь?",
-    "Hilfst du mir?"
-  ],
-  [
-    "Я хочу спать.",
-    "Ich möchte schlafen."
-  ],
-  [
-    "Мне холодно.",
-    "Mir ist kalt."
-  ],
-  [
-    "Мне жарко.",
-    "Mir ist heiß."
-  ],
-  [
-    "Я тебя люблю.",
-    "Ich liebe dich."
-  ],
-  [
-    "Я скучаю по тебе.",
-    "Ich vermisse dich."
-  ]
+  // Grundlagen
+  ["Я хочу есть.", "Ich habe Hunger."],
+  ["Что ты хочешь есть?", "Was willst du essen?"],
+  ["Поиграем?", "Sollen wir spielen?"],
+  ["У меня всё хорошо.", "Mir geht’s gut."],
+  ["Куда мы едем?", "Wohin fahren wir?"],
+  ["Я хочу пить.", "Ich habe Durst."],
+  ["Ты хочешь чай?", "Möchtest du Tee?"],
+  ["Что у нас на ужин?", "Was gibt’s zum Abendessen?"],
+  ["Очень вкусно!", "Das schmeckt sehr gut!"],
+  ["Можно мне воды?", "Kann ich Wasser haben?"],
+  ["Приятного аппетита!", "Guten Appetit!"],
+  ["Давай готовить вместе.", "Lass uns zusammen kochen."],
+  ["Как дела?", "Wie geht’s?"],
+  ["Доброе утро!", "Guten Morgen!"],
+  ["Спокойной ночи!", "Gute Nacht!"],
+  ["До завтра!", "Bis morgen!"],
+  ["Как тебя зовут?", "Wie heißt du?"],
+  ["Меня зовут Бастиан.", "Ich heiße Bastian."],
+  ["Большое спасибо!", "Vielen Dank!"],
+  ["Извини.", "Entschuldige."],
+  ["Я не понимаю.", "Ich verstehe nicht."],
+  ["Повтори, пожалуйста.", "Wiederhol das bitte."],
+  ["Говори помедленнее, пожалуйста.", "Sprich bitte etwas langsamer."],
+  ["Что это значит?", "Was bedeutet das?"],
+  ["Где ты?", "Wo bist du?"],
+  ["Я дома.", "Ich bin zu Hause."],
+  ["Когда ты придёшь?", "Wann kommst du?"],
+  ["Сколько сейчас времени?", "Wie spät ist es?"],
+  ["Пора идти.", "Wir müssen los."],
+  ["Подожди минутку.", "Warte kurz."],
+  ["Пойдём гулять?", "Wollen wir spazieren gehen?"],
+  ["Во что будем играть?", "Was wollen wir spielen?"],
+  ["Давай посмотрим фильм.", "Lass uns einen Film schauen."],
+  ["Что ты делаешь?", "Was machst du?"],
+  ["Ты мне поможешь?", "Hilfst du mir?"],
+  ["Я хочу спать.", "Ich möchte schlafen."],
+  ["Мне холодно.", "Mir ist kalt."],
+  ["Мне жарко.", "Mir ist heiß."],
+  ["Я тебя люблю.", "Ich liebe dich."],
+  ["Я скучаю по тебе.", "Ich vermisse dich."],
+  // Begegnungen
+  ["Привет!", "Hallo!"],
+  ["Добрый день!", "Guten Tag!"],
+  ["Добрый вечер!", "Guten Abend!"],
+  ["Как поживаете?", "Wie geht es Ihnen?"],
+  ["Давно не виделись!", "Lange nicht gesehen!"],
+  ["Что нового?", "Was gibt’s Neues?"],
+  ["Всё как обычно.", "Alles wie immer."],
+  ["А у тебя?", "Und bei dir?"],
+  ["Как прошёл день?", "Wie war dein Tag?"],
+  ["Передавай привет маме.", "Grüß deine Mutter von mir."],
+  ["Заходи!", "Komm rein!"],
+  ["Проходите, пожалуйста.", "Kommen Sie bitte herein."],
+  ["Садись рядом со мной.", "Setz dich neben mich."],
+  ["Рад тебя видеть.", "Ich freue mich, dich zu sehen."],
+  ["Мне пора.", "Ich muss jetzt los."],
+  ["До встречи!", "Bis zum nächsten Mal!"],
+  ["Увидимся вечером.", "Wir sehen uns heute Abend."],
+  ["Счастливого пути!", "Gute Reise!"],
+  ["Береги себя.", "Pass auf dich auf."],
+  ["Пока!", "Tschüss!"],
+  // Kennenlernen
+  ["Откуда ты?", "Woher kommst du?"],
+  ["Я из Германии.", "Ich komme aus Deutschland."],
+  ["Где ты живёшь?", "Wo wohnst du?"],
+  ["Я живу в Берлине.", "Ich wohne in Berlin."],
+  ["Сколько тебе лет?", "Wie alt bist du?"],
+  ["Мне тридцать лет.", "Ich bin dreißig Jahre alt."],
+  ["Когда у тебя день рождения?", "Wann hast du Geburtstag?"],
+  ["В мае.", "Im Mai."],
+  ["Это мой друг.", "Das ist mein Freund."],
+  ["Мы уже знакомы.", "Wir kennen uns schon."],
+  ["Давай на ты?", "Wollen wir uns duzen?"],
+  ["Очень приятно.", "Freut mich, dich kennenzulernen."],
+  ["Чем ты занимаешься?", "Was machst du beruflich?"],
+  ["Я работаю в школе.", "Ich arbeite in einer Schule."],
+  ["Ты здесь впервые?", "Bist du zum ersten Mal hier?"],
+  ["Я часто здесь бываю.", "Ich bin oft hier."],
+  ["У тебя есть дети?", "Hast du Kinder?"],
+  ["У меня двое детей.", "Ich habe zwei Kinder."],
+  ["Кто это?", "Wer ist das?"],
+  ["Это моя соседка.", "Das ist meine Nachbarin."],
+  // Familie
+  ["Где папа?", "Wo ist Papa?"],
+  ["Мама на работе.", "Mama ist bei der Arbeit."],
+  ["Бабушка приехала.", "Oma ist angekommen."],
+  ["Дедушка спит.", "Opa schläft."],
+  ["Это твой брат?", "Ist das dein Bruder?"],
+  ["У меня есть сестра.", "Ich habe eine Schwester."],
+  ["Она старше меня.", "Sie ist älter als ich."],
+  ["Он ещё маленький.", "Er ist noch klein."],
+  ["Как зовут твою дочь?", "Wie heißt deine Tochter?"],
+  ["Моему сыну пять лет.", "Mein Sohn ist fünf."],
+  ["Мы живём вместе.", "Wir wohnen zusammen."],
+  ["Позвони родителям.", "Ruf deine Eltern an."],
+  ["Ребёнок плачет.", "Das Kind weint."],
+  ["Возьми меня на руки.", "Nimm mich auf den Arm."],
+  ["Обними меня.", "Umarme mich."],
+  ["Дай мне руку.", "Gib mir deine Hand."],
+  ["Мы едем к бабушке.", "Wir fahren zu Oma."],
+  ["Ты похож на папу.", "Du siehst aus wie Papa."],
+  ["Вся семья дома.", "Die ganze Familie ist zu Hause."],
+  ["Дети уже в садике.", "Die Kinder sind schon im Kindergarten."],
+  // Morgens
+  ["Пора вставать.", "Zeit zum Aufstehen."],
+  ["Ты уже проснулся?", "Bist du schon wach?"],
+  ["Ещё пять минут.", "Noch fünf Minuten."],
+  ["Как спалось?", "Wie hast du geschlafen?"],
+  ["Мне снился странный сон.", "Ich hatte einen seltsamen Traum."],
+  ["Выключи будильник.", "Mach den Wecker aus."],
+  ["Открой шторы.", "Zieh die Vorhänge auf."],
+  ["На улице ещё темно.", "Draußen ist es noch dunkel."],
+  ["Я иду в душ.", "Ich gehe duschen."],
+  ["Где моё полотенце?", "Wo ist mein Handtuch?"],
+  ["Почисти зубы.", "Putz dir die Zähne."],
+  ["Умойся.", "Wasch dir das Gesicht."],
+  ["Причешись.", "Kämm dich."],
+  ["Ванная занята.", "Das Bad ist besetzt."],
+  ["Завтрак готов.", "Das Frühstück ist fertig."],
+  ["Я варю кофе.", "Ich koche Kaffee."],
+  ["Ты готов?", "Bist du bereit?"],
+  ["Мы опаздываем.", "Wir kommen zu spät."],
+  ["Не забудь ключи.", "Vergiss die Schlüssel nicht."],
+  ["Закрой за собой дверь.", "Mach die Tür hinter dir zu."],
+  // Frühstück
+  ["Что будешь на завтрак?", "Was möchtest du zum Frühstück?"],
+  ["Хочешь кашу?", "Möchtest du Brei?"],
+  ["Я люблю яйца.", "Ich mag Eier."],
+  ["Передай масло, пожалуйста.", "Reich mir bitte die Butter."],
+  ["Хлеб свежий.", "Das Brot ist frisch."],
+  ["Где варенье?", "Wo ist die Marmelade?"],
+  ["Мне кусочек сыра, пожалуйста.", "Für mich bitte ein Stück Käse."],
+  ["Кофе с молоком?", "Kaffee mit Milch?"],
+  ["Без сахара, пожалуйста.", "Ohne Zucker, bitte."],
+  ["Чай ещё горячий.", "Der Tee ist noch heiß."],
+  ["Сок в холодильнике.", "Der Saft ist im Kühlschrank."],
+  ["Налей мне молока.", "Gieß mir Milch ein."],
+  ["Возьми ложку.", "Nimm einen Löffel."],
+  ["Тебе ещё тост?", "Möchtest du noch einen Toast?"],
+  ["Я уже сыт.", "Ich bin schon satt."],
+  ["Осталось одно яблоко.", "Es ist noch ein Apfel übrig."],
+  ["Бананы уже спелые.", "Die Bananen sind schon reif."],
+  ["Попробуй мёд.", "Probier den Honig."],
+  ["У нас нет йогурта.", "Wir haben keinen Joghurt."],
+  ["Спасибо за завтрак!", "Danke fürs Frühstück!"],
+  // Kochen
+  ["Что будем готовить?", "Was kochen wir?"],
+  ["Давай сварим суп.", "Lass uns Suppe kochen."],
+  ["Помой овощи.", "Wasch das Gemüse."],
+  ["Почисти картошку.", "Schäl die Kartoffeln."],
+  ["Нарежь лук.", "Schneide die Zwiebel klein."],
+  ["Где нож?", "Wo ist das Messer?"],
+  ["Дай мне доску.", "Gib mir das Schneidebrett."],
+  ["Вода кипит.", "Das Wasser kocht."],
+  ["Добавь немного соли.", "Gib etwas Salz dazu."],
+  ["Хватит перца.", "Das ist genug Pfeffer."],
+  ["Хорошо перемешай.", "Rühr gut um."],
+  ["Накрой кастрюлю крышкой.", "Leg den Deckel auf den Topf."],
+  ["Включи духовку.", "Mach den Backofen an."],
+  ["Убавь огонь.", "Stell die Hitze niedriger."],
+  ["Рис почти готов.", "Der Reis ist fast fertig."],
+  ["Как вкусно пахнет!", "Das riecht aber lecker!"],
+  ["Накрой на стол.", "Deck den Tisch."],
+  ["Сколько нужно муки?", "Wie viel Mehl brauchen wir?"],
+  ["Осторожно, горячо!", "Vorsicht, heiß!"],
+  ["Выключи плиту.", "Mach den Herd aus."],
+  // Am Tisch
+  ["Иди обедать!", "Komm zum Mittagessen!"],
+  ["Всем хватает места?", "Haben alle genug Platz?"],
+  ["Садись напротив меня.", "Setz dich mir gegenüber."],
+  ["Это моя тарелка.", "Das ist mein Teller."],
+  ["Мне нужна вилка.", "Ich brauche eine Gabel."],
+  ["Дай салфетку, пожалуйста.", "Gib mir bitte eine Serviette."],
+  ["Тебе положить ещё?", "Soll ich dir noch etwas auftun?"],
+  ["Совсем чуть-чуть.", "Nur ganz wenig."],
+  ["Я не ем мясо.", "Ich esse kein Fleisch."],
+  ["Рыба слишком солёная.", "Der Fisch ist zu salzig."],
+  ["Суп остыл.", "Die Suppe ist kalt geworden."],
+  ["Мне нравится этот соус.", "Ich mag diese Soße."],
+  ["Ешь медленно.", "Iss langsam."],
+  ["Не разговаривай с полным ртом.", "Sprich nicht mit vollem Mund."],
+  ["Оставь мне кусочек.", "Lass mir ein Stück übrig."],
+  ["Можно добавки?", "Kann ich Nachschlag haben?"],
+  ["Что на десерт?", "Was gibt’s zum Nachtisch?"],
+  ["Кто хочет мороженое?", "Wer möchte Eis?"],
+  ["Убери со стола.", "Räum den Tisch ab."],
+  ["Я помою посуду.", "Ich mache den Abwasch."],
+  // Im Café
+  ["У вас есть свободный столик?", "Haben Sie einen Tisch frei?"],
+  ["Столик на двоих, пожалуйста.", "Einen Tisch für zwei, bitte."],
+  ["Можно сесть у окна?", "Können wir am Fenster sitzen?"],
+  ["Принесите меню, пожалуйста.", "Bringen Sie bitte die Speisekarte."],
+  ["Что вы посоветуете?", "Was empfehlen Sie?"],
+  ["Мы готовы заказать.", "Wir möchten bestellen."],
+  ["Мне один капучино.", "Für mich einen Cappuccino."],
+  ["А мне зелёный чай.", "Und für mich einen grünen Tee."],
+  ["С лимоном или без?", "Mit oder ohne Zitrone?"],
+  ["Две чашки, пожалуйста.", "Zwei Tassen, bitte."],
+  ["У вас есть овсяное молоко?", "Haben Sie Hafermilch?"],
+  ["Это острое блюдо?", "Ist das Gericht scharf?"],
+  ["Что входит в салат?", "Was ist im Salat?"],
+  ["Можно без лука?", "Geht das ohne Zwiebeln?"],
+  ["Мы ещё ждём заказ.", "Wir warten noch auf unsere Bestellung."],
+  ["Это не мой заказ.", "Das ist nicht meine Bestellung."],
+  ["С собой, пожалуйста.", "Zum Mitnehmen, bitte."],
+  ["Счёт, пожалуйста.", "Die Rechnung, bitte."],
+  ["Мы платим отдельно.", "Wir zahlen getrennt."],
+  ["Сдачи не надо.", "Stimmt so."],
+  // Einkaufen
+  ["Нам надо в магазин.", "Wir müssen einkaufen gehen."],
+  ["Что купить?", "Was soll ich kaufen?"],
+  ["У нас кончился хлеб.", "Uns ist das Brot ausgegangen."],
+  ["Составим список?", "Sollen wir eine Liste machen?"],
+  ["Возьми корзину.", "Nimm einen Korb."],
+  ["Где продают фрукты?", "Wo gibt es Obst zu kaufen?"],
+  ["Сколько стоит килограмм?", "Wie viel kostet ein Kilo?"],
+  ["Полкило помидоров, пожалуйста.", "Ein halbes Kilo Tomaten, bitte."],
+  ["Взвесьте, пожалуйста.", "Wiegen Sie das bitte ab."],
+  ["Можно попробовать?", "Darf ich probieren?"],
+  ["Эти яблоки кислые.", "Diese Äpfel sind sauer."],
+  ["Я возьму оба.", "Ich nehme beide."],
+  ["Нам нужна ещё вода.", "Wir brauchen noch Wasser."],
+  ["Это слишком дорого.", "Das ist zu teuer."],
+  ["Есть что-нибудь дешевле?", "Gibt es etwas Günstigeres?"],
+  ["Сегодня скидка.", "Heute gibt es Rabatt."],
+  ["Где касса?", "Wo ist die Kasse?"],
+  ["Вы последний в очереди?", "Sind Sie der Letzte in der Schlange?"],
+  ["Пакет нужен?", "Brauchen Sie eine Tüte?"],
+  ["Можно оплатить картой?", "Kann ich mit Karte bezahlen?"],
+  // Kleidung
+  ["Что мне надеть?", "Was soll ich anziehen?"],
+  ["Надень шапку.", "Setz die Mütze auf."],
+  ["Сними куртку.", "Zieh die Jacke aus."],
+  ["Где мои носки?", "Wo sind meine Socken?"],
+  ["Завяжи шнурки.", "Binde deine Schnürsenkel."],
+  ["Застегни молнию.", "Mach den Reißverschluss zu."],
+  ["Эта рубашка грязная.", "Dieses Hemd ist schmutzig."],
+  ["Мне нравится синее платье.", "Mir gefällt das blaue Kleid."],
+  ["Какой у тебя размер?", "Welche Größe hast du?"],
+  ["Где примерочная?", "Wo ist die Umkleidekabine?"],
+  ["Можно примерить?", "Kann ich das anprobieren?"],
+  ["Мне это мало.", "Das ist mir zu klein."],
+  ["Брюки слишком длинные.", "Die Hose ist zu lang."],
+  ["Есть размер побольше?", "Gibt es das eine Nummer größer?"],
+  ["Тебе идёт этот цвет.", "Diese Farbe steht dir."],
+  ["Удобные туфли?", "Sind die Schuhe bequem?"],
+  ["Я ищу зимнее пальто.", "Ich suche einen Wintermantel."],
+  ["Возьми шарф.", "Nimm einen Schal mit."],
+  ["Перчатки в кармане куртки.", "Die Handschuhe sind in der Jackentasche."],
+  ["Переоденься.", "Zieh dich um."],
+  // Wohnung
+  ["Мы на третьем этаже.", "Wir sind im dritten Stock."],
+  ["Лифт не работает.", "Der Aufzug funktioniert nicht."],
+  ["Поднимайся по лестнице.", "Geh die Treppe hoch."],
+  ["Дверь открыта.", "Die Tür ist offen."],
+  ["Сними обувь.", "Zieh die Schuhe aus."],
+  ["Вот твои тапочки.", "Hier sind deine Hausschuhe."],
+  ["Повесь пальто здесь.", "Häng den Mantel hier auf."],
+  ["Где туалет?", "Wo ist die Toilette?"],
+  ["Кухня справа.", "Die Küche ist rechts."],
+  ["Здесь моя комната.", "Hier ist mein Zimmer."],
+  ["В гостиной светло.", "Im Wohnzimmer ist es hell."],
+  ["Диван очень удобный.", "Das Sofa ist sehr bequem."],
+  ["Пойдём на балкон.", "Gehen wir auf den Balkon."],
+  ["Открой окно.", "Mach das Fenster auf."],
+  ["Здесь душно.", "Hier ist es stickig."],
+  ["Включи свет.", "Mach das Licht an."],
+  ["Лампа не горит.", "Die Lampe ist aus."],
+  ["Кто там?", "Wer ist da?"],
+  ["Кто-то звонит в дверь.", "Jemand klingelt an der Tür."],
+  ["Я открою дверь.", "Ich öffne die Tür."],
+  // Haushalt
+  ["Надо убраться.", "Wir müssen aufräumen."],
+  ["С чего начнём?", "Womit fangen wir an?"],
+  ["Я вытру пыль.", "Ich wische Staub."],
+  ["Пропылесось ковёр.", "Saug den Teppich ab."],
+  ["Пол ещё мокрый.", "Der Boden ist noch nass."],
+  ["Где ведро?", "Wo ist der Eimer?"],
+  ["Принеси тряпку.", "Hol einen Lappen."],
+  ["Вынеси мусор.", "Bring den Müll raus."],
+  ["Пора стирать бельё.", "Es ist Zeit, Wäsche zu waschen."],
+  ["Стиральная машина уже работает.", "Die Waschmaschine läuft schon."],
+  ["Развесь бельё.", "Häng die Wäsche auf."],
+  ["Бельё высохло.", "Die Wäsche ist trocken."],
+  ["Сложи вещи в шкаф.", "Räum die Sachen in den Schrank."],
+  ["Заправь кровать.", "Mach das Bett."],
+  ["Полей цветы.", "Gieß die Blumen."],
+  ["Кран течёт.", "Der Wasserhahn tropft."],
+  ["Я вызову мастера.", "Ich rufe einen Handwerker."],
+  ["Отключили электричество.", "Der Strom wurde abgeschaltet."],
+  ["Всё чисто.", "Alles ist sauber."],
+  ["Спасибо за помощь.", "Danke für deine Hilfe."],
+  // Spielen
+  ["Твоя очередь.", "Du bist dran."],
+  ["Я первый!", "Ich bin Erster!"],
+  ["Давай по очереди.", "Lass uns abwechseln."],
+  ["Кидай кубик.", "Würfle!"],
+  ["У меня шесть!", "Ich habe eine Sechs!"],
+  ["Передвинь фишку.", "Zieh deine Spielfigur weiter."],
+  ["Кто выиграл?", "Wer hat gewonnen?"],
+  ["Ничья!", "Unentschieden!"],
+  ["Ещё один раз?", "Noch einmal?"],
+  ["Давай играть в прятки.", "Lass uns Verstecken spielen."],
+  ["Закрой глаза.", "Mach die Augen zu."],
+  ["Считай до десяти.", "Zähl bis zehn."],
+  ["Не подглядывай!", "Nicht gucken!"],
+  ["Я тебя нашёл!", "Ich habe dich gefunden!"],
+  ["Где мяч?", "Wo ist der Ball?"],
+  ["Лови!", "Fang!"],
+  ["Брось мяч мне.", "Wirf mir den Ball zu."],
+  ["Построим башню?", "Bauen wir einen Turm?"],
+  ["Башня упала.", "Der Turm ist umgefallen."],
+  ["Убери игрушки.", "Räum die Spielsachen weg."],
+  // Spielplatz
+  ["Пойдём на площадку?", "Gehen wir auf den Spielplatz?"],
+  ["Хочу на качели.", "Ich möchte auf die Schaukel."],
+  ["Толкни качели.", "Schubs die Schaukel an."],
+  ["Повыше!", "Höher!"],
+  ["Теперь помедленнее.", "Jetzt etwas langsamer."],
+  ["Можно мне на горку?", "Darf ich auf die Rutsche?"],
+  ["Съезжай!", "Rutsch runter!"],
+  ["Не толкайся.", "Drängle nicht."],
+  ["Держись крепче.", "Halt dich gut fest."],
+  ["Я сам могу.", "Ich kann das alleine."],
+  ["Давай я тебе помогу.", "Lass mich dir helfen."],
+  ["Где твоя лопатка?", "Wo ist deine kleine Schaufel?"],
+  ["Песок мокрый.", "Der Sand ist nass."],
+  ["Сделаем замок из песка?", "Bauen wir eine Sandburg?"],
+  ["Поделись с другом.", "Teil mit deinem Freund."],
+  ["Не бегай так быстро.", "Renn nicht so schnell."],
+  ["Ты не ушибся?", "Hast du dir wehgetan?"],
+  ["Покажи коленку.", "Zeig mir dein Knie."],
+  ["Всё прошло.", "Es ist schon vorbei."],
+  ["Пора домой.", "Zeit, nach Hause zu gehen."],
+  // Unterwegs
+  ["Куда ты идёшь?", "Wohin gehst du?"],
+  ["Я иду в парк.", "Ich gehe in den Park."],
+  ["Далеко ещё?", "Ist es noch weit?"],
+  ["Мы почти на месте.", "Wir sind fast da."],
+  ["Пойдём пешком.", "Lass uns zu Fuß gehen."],
+  ["Иди за мной.", "Folge mir."],
+  ["Давай перейдём дорогу.", "Lass uns über die Straße gehen."],
+  ["Смотри по сторонам.", "Schau nach beiden Seiten."],
+  ["Горит красный свет.", "Die Ampel ist rot."],
+  ["Теперь можно идти.", "Jetzt können wir gehen."],
+  ["Подожди меня здесь.", "Warte hier auf mich."],
+  ["Я сейчас вернусь.", "Ich bin gleich zurück."],
+  ["Мы заблудились.", "Wir haben uns verlaufen."],
+  ["Покажи на карте.", "Zeig es auf der Karte."],
+  ["Идите прямо.", "Gehen Sie geradeaus."],
+  ["Поверните налево.", "Biegen Sie links ab."],
+  ["Банк за углом.", "Die Bank ist um die Ecke."],
+  ["Аптека напротив почты.", "Die Apotheke ist gegenüber der Post."],
+  ["Где ближайший выход?", "Wo ist der nächste Ausgang?"],
+  ["Вот мы и пришли.", "Jetzt sind wir da."],
+  // Bus und Bahn
+  ["Где остановка?", "Wo ist die Haltestelle?"],
+  ["Какой автобус идёт в центр?", "Welcher Bus fährt ins Zentrum?"],
+  ["Нам нужен пятый автобус.", "Wir brauchen die Buslinie fünf."],
+  ["Автобус уже ушёл.", "Der Bus ist schon weg."],
+  ["Когда следующий поезд?", "Wann kommt der nächste Zug?"],
+  ["Через десять минут.", "In zehn Minuten."],
+  ["Где купить билет?", "Wo kann ich eine Fahrkarte kaufen?"],
+  ["Один билет до Москвы, пожалуйста.", "Eine Fahrkarte nach Moskau, bitte."],
+  ["Туда и обратно?", "Hin und zurück?"],
+  ["Только туда.", "Nur Hinfahrt."],
+  ["С какого пути отправляется поезд?", "Von welchem Gleis fährt der Zug ab?"],
+  ["Поезд задерживается.", "Der Zug hat Verspätung."],
+  ["Это место свободно?", "Ist dieser Platz frei?"],
+  ["Можно пройти?", "Darf ich durch?"],
+  ["Покажите билет, пожалуйста.", "Zeigen Sie bitte Ihre Fahrkarte."],
+  ["Нам надо пересесть.", "Wir müssen umsteigen."],
+  ["Сколько ещё остановок?", "Wie viele Haltestellen sind es noch?"],
+  ["Выходим на следующей.", "Wir steigen an der nächsten Haltestelle aus."],
+  ["Осторожно, двери закрываются!", "Vorsicht, die Türen schließen sich!"],
+  ["Где вход в метро?", "Wo ist der Eingang zur Metro?"],
+  // Im Auto
+  ["Где машина?", "Wo ist das Auto?"],
+  ["Кто за рулём?", "Wer sitzt am Steuer?"],
+  ["Садись впереди.", "Setz dich nach vorn."],
+  ["Я сяду сзади.", "Ich setze mich nach hinten."],
+  ["Пристегнись.", "Schnall dich an."],
+  ["Открой багажник.", "Mach den Kofferraum auf."],
+  ["Сумки уже в машине.", "Die Taschen sind schon im Auto."],
+  ["Мы готовы ехать.", "Wir sind bereit zur Abfahrt."],
+  ["Поехали!", "Los geht’s!"],
+  ["Езжай медленнее.", "Fahr langsamer."],
+  ["Включи музыку.", "Mach Musik an."],
+  ["Меня укачивает.", "Mir wird beim Fahren schlecht."],
+  ["Давай остановимся.", "Lass uns anhalten."],
+  ["Надо заправиться.", "Wir müssen tanken."],
+  ["Где заправка?", "Wo ist die Tankstelle?"],
+  ["Мы стоим в пробке.", "Wir stehen im Stau."],
+  ["Дорога закрыта.", "Die Straße ist gesperrt."],
+  ["Здесь можно парковаться?", "Darf man hier parken?"],
+  ["Высади меня здесь.", "Lass mich hier aussteigen."],
+  ["Я заеду за тобой.", "Ich hole dich mit dem Auto ab."],
+  // Reise
+  ["Куда поедем летом?", "Wohin fahren wir im Sommer?"],
+  ["Я хочу на море.", "Ich möchte ans Meer."],
+  ["Ты собрал чемодан?", "Hast du den Koffer gepackt?"],
+  ["Где мой паспорт?", "Wo ist mein Reisepass?"],
+  ["Билеты у меня.", "Ich habe die Tickets bei mir."],
+  ["Мы едем в аэропорт.", "Wir fahren zum Flughafen."],
+  ["Где регистрация на рейс?", "Wo ist der Check-in für den Flug?"],
+  ["У меня только ручная кладь.", "Ich habe nur Handgepäck."],
+  ["Можно место у окна?", "Kann ich einen Fensterplatz haben?"],
+  ["Когда начинается посадка?", "Wann beginnt das Einsteigen?"],
+  ["Рейс отменили.", "Der Flug wurde gestrichen."],
+  ["Мы взлетаем.", "Wir heben ab."],
+  ["Самолёт приземлился.", "Das Flugzeug ist gelandet."],
+  ["Где получить багаж?", "Wo ist die Gepäckausgabe?"],
+  ["Мой чемодан пропал.", "Mein Koffer ist verschwunden."],
+  ["Вызовите такси, пожалуйста.", "Rufen Sie bitte ein Taxi."],
+  ["Сколько стоит поездка?", "Wie viel kostet die Fahrt?"],
+  ["До гостиницы, пожалуйста.", "Zum Hotel, bitte."],
+  ["У нас много времени.", "Wir haben viel Zeit."],
+  ["Как прошла поездка?", "Wie war die Reise?"],
+  // Hotel
+  ["У меня бронь.", "Ich habe eine Reservierung."],
+  ["На какое имя?", "Auf welchen Namen?"],
+  ["Нам нужен номер.", "Wir brauchen ein Zimmer."],
+  ["На сколько ночей?", "Für wie viele Nächte?"],
+  ["На три ночи.", "Für drei Nächte."],
+  ["Завтрак включён?", "Ist das Frühstück inbegriffen?"],
+  ["Во сколько завтрак?", "Um wie viel Uhr gibt es Frühstück?"],
+  ["Вот ключ от номера.", "Hier ist der Zimmerschlüssel."],
+  ["Какой у нас номер комнаты?", "Welche Zimmernummer haben wir?"],
+  ["Где лифт?", "Wo ist der Aufzug?"],
+  ["В номере холодно.", "Im Zimmer ist es kalt."],
+  ["Нет горячей воды.", "Es gibt kein warmes Wasser."],
+  ["Можно ещё одно одеяло?", "Kann ich noch eine Decke haben?"],
+  ["Поменяйте полотенца, пожалуйста.", "Wechseln Sie bitte die Handtücher."],
+  ["Здесь слишком шумно.", "Hier ist es zu laut."],
+  ["Можно другой номер?", "Können wir ein anderes Zimmer haben?"],
+  ["Какой пароль от вайфая?", "Wie lautet das WLAN-Passwort?"],
+  ["До скольких нужно освободить номер?", "Bis wann müssen wir das Zimmer räumen?"],
+  ["Можно оставить вещи здесь?", "Können wir unser Gepäck hier lassen?"],
+  ["Мы уезжаем завтра.", "Wir reisen morgen ab."],
+  // Zeit
+  ["Какой сегодня день недели?", "Welcher Wochentag ist heute?"],
+  ["Сегодня понедельник.", "Heute ist Montag."],
+  ["Завтра выходной.", "Morgen ist frei."],
+  ["Какое сегодня число?", "Welches Datum haben wir heute?"],
+  ["Сейчас ровно три.", "Es ist genau drei Uhr."],
+  ["Уже половина восьмого.", "Es ist schon halb acht."],
+  ["Без четверти час.", "Es ist Viertel vor eins."],
+  ["Ещё рано.", "Es ist noch früh."],
+  ["Уже поздно.", "Es ist schon spät."],
+  ["У меня нет времени.", "Ich habe keine Zeit."],
+  ["Сколько это займёт?", "Wie lange wird das dauern?"],
+  ["Примерно час.", "Ungefähr eine Stunde."],
+  ["Я жду с утра.", "Ich warte seit heute Morgen."],
+  ["Через неделю.", "In einer Woche."],
+  ["Два дня назад.", "Vor zwei Tagen."],
+  ["В прошлом году.", "Letztes Jahr."],
+  ["Каждый вечер.", "Jeden Abend."],
+  ["Я скоро буду.", "Ich bin bald da."],
+  ["Не спеши.", "Lass dir Zeit."],
+  ["Давай в другой раз.", "Lass uns das ein anderes Mal machen."],
+  // Verabredungen
+  ["Какие планы на вечер?", "Was hast du heute Abend vor?"],
+  ["Ты завтра свободен?", "Hast du morgen frei?"],
+  ["Встретимся в субботу?", "Treffen wir uns am Samstag?"],
+  ["Где встретимся?", "Wo treffen wir uns?"],
+  ["У входа в парк.", "Am Parkeingang."],
+  ["Тебе удобно в шесть?", "Passt es dir um sechs?"],
+  ["Лучше в семь.", "Lieber um sieben."],
+  ["Договорились!", "Abgemacht!"],
+  ["Приходи к нам в гости.", "Komm uns besuchen."],
+  ["Можно с детьми?", "Können wir die Kinder mitbringen?"],
+  ["Что принести?", "Was soll ich mitbringen?"],
+  ["Принеси что-нибудь к чаю.", "Bring etwas zum Tee mit."],
+  ["Я уже в пути.", "Ich bin schon unterwegs."],
+  ["Я немного опоздаю.", "Ich komme etwas später."],
+  ["Ты далеко?", "Bist du weit weg?"],
+  ["Я у входа.", "Ich bin am Eingang."],
+  ["Я тебя не вижу.", "Ich sehe dich nicht."],
+  ["Помаши мне рукой.", "Wink mir zu."],
+  ["Сегодня не получится.", "Heute klappt es nicht."],
+  ["Перенесём на пятницу?", "Verschieben wir es auf Freitag?"],
+  // Wetter
+  ["Какая сегодня погода?", "Wie ist das Wetter heute?"],
+  ["Светит солнце.", "Die Sonne scheint."],
+  ["На улице тепло.", "Draußen ist es warm."],
+  ["Небо голубое.", "Der Himmel ist blau."],
+  ["Сегодня пасмурно.", "Heute ist es bewölkt."],
+  ["Похоже, будет дождь.", "Es sieht nach Regen aus."],
+  ["Возьми зонт.", "Nimm einen Regenschirm mit."],
+  ["Идёт дождь.", "Es regnet."],
+  ["Мы промокли.", "Wir sind nass geworden."],
+  ["Дождь закончился.", "Der Regen hat aufgehört."],
+  ["Смотри, радуга!", "Schau, ein Regenbogen!"],
+  ["Дует сильный ветер.", "Es weht ein starker Wind."],
+  ["Слышишь гром?", "Hörst du den Donner?"],
+  ["Началась гроза.", "Ein Gewitter hat angefangen."],
+  ["Сколько градусов на улице?", "Wie viel Grad sind es draußen?"],
+  ["Минус пять.", "Minus fünf Grad."],
+  ["Идёт снег.", "Es schneit."],
+  ["На дороге скользко.", "Die Straße ist glatt."],
+  ["Слепим снеговика?", "Bauen wir einen Schneemann?"],
+  ["Скоро весна.", "Bald ist Frühling."],
+  // Telefon
+  ["Алло, ты меня слышишь?", "Hallo, hörst du mich?"],
+  ["Кто говорит?", "Wer spricht?"],
+  ["Это я.", "Ich bin’s."],
+  ["Говори громче.", "Sprich lauter."],
+  ["Плохая связь.", "Die Verbindung ist schlecht."],
+  ["Я тебе перезвоню.", "Ich rufe dich zurück."],
+  ["Сейчас не могу говорить.", "Ich kann gerade nicht sprechen."],
+  ["Напиши мне.", "Schreib mir."],
+  ["Пришли мне адрес.", "Schick mir die Adresse."],
+  ["Какой у тебя номер телефона?", "Wie ist deine Telefonnummer?"],
+  ["У меня новый номер.", "Ich habe eine neue Nummer."],
+  ["Телефон разрядился.", "Der Handyakku ist leer."],
+  ["У тебя есть зарядка?", "Hast du ein Ladegerät?"],
+  ["Где розетка?", "Wo ist die Steckdose?"],
+  ["Здесь нет интернета.", "Hier gibt es kein Internet."],
+  ["Отправь мне фото.", "Schick mir das Foto."],
+  ["Можно тебя сфотографировать?", "Darf ich dich fotografieren?"],
+  ["Улыбнись!", "Lächle!"],
+  ["Я не получил сообщение.", "Ich habe die Nachricht nicht bekommen."],
+  ["Ты ошибся номером.", "Du hast dich verwählt."],
+  // Gefühle
+  ["Как ты себя чувствуешь?", "Wie fühlst du dich?"],
+  ["Мне грустно.", "Ich bin traurig."],
+  ["Я очень рад.", "Ich freue mich sehr."],
+  ["Я боюсь темноты.", "Ich habe Angst im Dunkeln."],
+  ["Мне скучно.", "Mir ist langweilig."],
+  ["Ты сердишься?", "Bist du sauer?"],
+  ["Я не злюсь.", "Ich bin nicht böse."],
+  ["Что случилось?", "Was ist passiert?"],
+  ["Не волнуйся.", "Mach dir keine Sorgen."],
+  ["Всё будет хорошо.", "Alles wird gut."],
+  ["Я с тобой.", "Ich bin bei dir."],
+  ["Я тебе верю.", "Ich glaube dir."],
+  ["Я тобой горжусь.", "Ich bin stolz auf dich."],
+  ["Ты мне нравишься.", "Ich mag dich."],
+  ["Я по тебе соскучился.", "Ich habe dich vermisst."],
+  ["Мне очень жаль.", "Das tut mir sehr leid."],
+  ["Я устал.", "Ich bin müde."],
+  ["Мне нужен перерыв.", "Ich brauche eine Pause."],
+  ["Мне уже лучше.", "Mir geht es schon besser."],
+  ["Какой замечательный день!", "Was für ein schöner Tag!"],
+  // Abends
+  ["Как прошёл вечер?", "Wie war dein Abend?"],
+  ["Что будем смотреть?", "Was schauen wir uns an?"],
+  ["Где пульт?", "Wo ist die Fernbedienung?"],
+  ["Сделай потише.", "Mach es leiser."],
+  ["Фильм закончился.", "Der Film ist zu Ende."],
+  ["Пора ложиться спать.", "Es ist Zeit, ins Bett zu gehen."],
+  ["Надень пижаму.", "Zieh deinen Schlafanzug an."],
+  ["Почитай мне сказку.", "Lies mir ein Märchen vor."],
+  ["Какую книгу выберем?", "Welches Buch wählen wir aus?"],
+  ["Переверни страницу.", "Blättere um."],
+  ["Где мой мишка?", "Wo ist mein Teddybär?"],
+  ["Укрой меня одеялом.", "Deck mich mit der Decke zu."],
+  ["Оставь дверь открытой.", "Lass die Tür offen."],
+  ["Выключи свет.", "Mach das Licht aus."],
+  ["Посиди со мной.", "Bleib noch ein bisschen bei mir sitzen."],
+  ["Спой мне песню.", "Sing mir ein Lied vor."],
+  ["Сладких снов!", "Träum schön!"],
+  ["Я не могу уснуть.", "Ich kann nicht einschlafen."],
+  ["Тише, дети спят.", "Leise, die Kinder schlafen."],
+  ["Разбуди меня в семь.", "Weck mich um sieben."],
 ];
 const $=id=>document.getElementById(id), ids=data.map((_,i)=>i), key='russisch-alltag-v1';
 let learned=new Set(), queue=[], review=false, locked=false, speech;
@@ -298,7 +709,10 @@ function show(){
  stopSpeech();locked=false;progress();
  const i=queue[0], done=!queue.length;
  $('answers').replaceChildren();$('feedback').textContent=$('error').textContent='';
- $('skip').hidden=$('hear').hidden=done;$('next').hidden=!done;
+ $('answers').hidden=true;
+ $('reveal').hidden=done;
+ $('skip').hidden=true;
+ $('hear').hidden=done;$('next').hidden=!done;
  $('phrase').textContent=done?'Молодец!':data[i][0];
  $('prompt').textContent=done?'Geschafft! Du hast alle Sätze richtig gelöst.':'Was heißt das auf Deutsch?';
  $('next').textContent=done?'Alle wiederholen ↻':'Weiter →';
@@ -323,20 +737,35 @@ function answer(j){
  progress();$('feedback').textContent=ok?'Richtig!':'Kommt noch mal dran.';
  $('skip').hidden=true;$('next').hidden=false
 }
+$('reveal').onclick=()=>{
+ $('reveal').hidden=true;
+ $('answers').hidden=false;
+ $('skip').hidden=false;
+};
 $('skip').onclick=()=>answer(-1);
 $('next').onclick=()=>locked?show():start(true);
 function getCode(){
  return 'RU1-'+ids.filter(i=>i%4===0).map(i=>[0,1,2,3].reduce((v,k)=>v+Number(learned.has(i+k))*2**k,0).toString(16)).join('').toUpperCase()
 }
 function list(){
- $('code').value=getCode();$('list').replaceChildren();
+ $('code').value=getCode();
+ $('search').value='';
+ filterList()
+}
+function filterList(){
+ const normalize=text=>text.toLowerCase().replaceAll('ё','е');
+ const query=normalize($('search').value.trim());
+ $('list').replaceChildren();
  $('total').textContent=learned.size+' von '+ids.length+' richtig · Tippe zum Anhören';
  data.forEach(([ru,de],i)=>{
+  if(query && !normalize(ru+' '+de).includes(query))return;
   const b=document.createElement('button');
   b.innerHTML='<span lang="ru">'+ru+'<em lang="de">'+de+'</em></span>'+(learned.has(i)?'✓':'○')+$('hear').querySelector('svg').outerHTML;
   b.onclick=()=>speak(i);$('list').append(b)
  })
+ if(!$('list').childElementCount)$('list').textContent='Keine Treffer';
 }
+$('search').oninput=filterList;
 $('menu').onclick=()=>{list();$('notice').textContent='';$('panel').showModal()};
 $('closeBtn').onclick=()=>$('panel').close();
 $('panel').onclose=()=>stopSpeech();
@@ -347,14 +776,17 @@ $('copy').onclick=async()=>{
 };
 $('apply').onclick=()=>{
  const s=$('code').value.trim();
- if(!/^RU1-[0-9a-f]{10}$/i.test(s)){$('notice').textContent='Bitte prüfe den Code.';return}
- ids.forEach(i=>{if(parseInt(s[4+Math.floor(i/4)],16)&(1<<(i%4)))learned.add(i)});
+ if(!/^RU1-[0-9a-f]+$/i.test(s) || ![10,Math.ceil(ids.length/4)].includes(s.length-4)){$('notice').textContent='Bitte prüfe den Code.';return}
+ ids.slice(0,4*(s.length-4)).forEach(i=>{if(parseInt(s[4+Math.floor(i/4)],16)&(1<<(i%4)))learned.add(i)});
  save();start();list();$('notice').textContent='Lernstand übernommen.'
 };
 start();$('fallback').hidden=true;document.querySelector('main').hidden=false;
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js')
   .then(()=>navigator.serviceWorker.ready)
+  .then(()=>navigator.serviceWorker.controller || new Promise(resolve=>{
+    navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true})
+  }))
   .then(()=>{$('offline').textContent='✓ Quiz offline verfügbar'})
   .catch(()=>{$('offline').textContent='Offline-Speicherung nicht verfügbar'})
 }

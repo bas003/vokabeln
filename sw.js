@@ -10,7 +10,7 @@ self.addEventListener('activate', event => {
 });
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || !urls.has(request.url)) return;
+  if (request.method !== 'GET' || !urls.has(request.url.split('#')[0])) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
     try {
