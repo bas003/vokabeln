@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./180.png">
+<link rel="icon" href="./192.png">
+<meta name="theme-color" content="#faf8f3">
+<title>Привет! · Russisch im Alltag</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(560px,92%);background:#faf8f3;color:#202e49;font:16px/1.4 system-ui,sans-serif;padding:clamp(12px,4vh,48px) 0 32px}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:transparent;min-height:44px;font-weight:600;touch-action:manipulation;border-radius:14px;padding:0 12px}
+header,.row,button{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:20px}
+h1{font-size:clamp(17px,4.6vw,22px);letter-spacing:-.6px;margin:0}
+header button,.light{background:#eeeae2;font-size:14px}
+.row{font-size:14px;font-weight:600}
+.track{height:7px;background:#e6e3de;border-radius:8px;margin:9px 0 20px;overflow:hidden}
+#bar{height:100%;background:#198578;transition:width .25s}
+article{isolation:isolate;position:relative;background:linear-gradient(#192d54,#385987 66%,#8d98b0);border-radius:24px;overflow:hidden;color:white;text-align:center;padding:26px 15px 86px}
+.scene{position:absolute;width:100%;bottom:-1px;left:0;z-index:-1}
+small{font-size:11px;letter-spacing:2px;color:#d7e6ff;font-weight:700}
+h2{font:600 clamp(28px,7vw,39px)/1.16 Georgia,serif;text-wrap:balance;margin:15px 0 20px}
+#hear{background:#ffcf80;color:#252e42;margin:auto;border-radius:30px;padding:0 19px;font-size:15px}
+h3{font-size:16px;margin:23px 0 12px}
+#answers{display:grid;gap:10px}
+#answers button{background:white;border:1px solid #deddd9;box-shadow:0 2px 0 #e8e5de;text-align:left;justify-content:start;padding:11px 15px;gap:15px;min-height:57px;font-weight:500;opacity:1}
+#answers b{display:grid;place-items:center;min-width:30px;height:30px;background:#f0f2f6;border-radius:9px;font-size:14px}
+#answers .yes{background:#e2f5ec;border-color:#22896a;color:#11624e}
+#answers .no{background:#ffebe5;border-color:#c25c42;color:#903825}
+#answers .yes b,#answers .no b{background:white}
+#footer{margin-top:16px;justify-content:center;flex-wrap:wrap}
+#next,.primary{background:#22395f;color:white;padding:0 22px}
+#skip{color:#53617b}
+dialog{background:#faf8f3;border:0;border-radius:22px;width:min(94%,510px);color:inherit;padding:18px;max-height:85vh}
+dialog::backdrop{background:#16233d88}
+dialog h3{margin:0;font-size:20px}
+details{margin:15px 0;font-size:14px}
+summary{cursor:pointer;padding:10px 0;font-weight:650}
+input{width:100%;padding:10px;font-size:16px;margin-bottom:10px}
+#list button{width:100%;border-radius:0;text-align:left;border-top:1px solid #ddd;padding:12px 4px}
+#list span{flex:1}
+em{display:block;font-style:normal;font-weight:400;font-size:14px;color:#52647a}
+[hidden]{display:none!important}
+#warning,#error{font-size:14px;color:#963519}
+@media(max-height:760px){header{margin-bottom:9px}.track{margin-bottom:13px}article{padding:16px 10px 62px}h2{margin:10px 0 14px}h3{margin:14px 0 9px}#answers{gap:7px}#answers button{min-height:49px;padding:8px 12px}#footer{margin-top:9px}}
+</style>
+<header><h1>Russisch im Alltag</h1><button id="menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 4h3m2 0h11M1 9h3m2 0h11M1 14h3m2 0h11"/></svg>Lernstand</button></header>
+<p id="fallback">Für das Quiz brauchst du JavaScript.</p>
+<main hidden>
+<div class="row"><span id="mode">Richtig gelöst</span><span id="score"></span></div>
+<div class="track"><div id="bar"></div></div>
+<article>
+<svg class="scene" viewBox="0 0 540 235" aria-hidden="true">
+<defs>
+<g id="fir"><path fill="#14294a" d="M0 0l-10 26h5l-11 20h8l-14 23h44L8 46h8L5 26h5Z"/><path fill="#cadcee" d="M0 0l-9 24 10-6 7 4zm-6 28-9 16 15-8 9 4-6-10-4 3z"/></g>
+<path id="star" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z" fill="#ffe5ab"/>
+</defs>
+<circle cx="464" cy="50" r="26" fill="#ffe0a2"/>
+<g fill="#e2efff"><circle cx="46" cy="81" r="2"/><circle cx="111" cy="32" r="1.6"/><circle cx="413" cy="95" r="2"/><circle cx="507" cy="17" r="1.5"/><circle cx="90" cy="134" r="1.7"/></g>
+<use href="#star" x="59" y="39"/><use href="#star" x="129" y="110"/><use href="#star" x="503" y="88"/><use href="#star" x="405" y="25"/>
+<path fill="#758eaf" d="M0 122Q70 139 156 185T540 128V235H0"/>
+<path fill="#b5cce4" d="M0 181Q120 142 267 198Q415 143 540 165V235H0"/>
+<use href="#fir" transform="translate(505 94) scale(1.5)"/><use href="#fir" transform="translate(472 133) scale(.8)"/>
+<path d="M408 160h52v40h-84v-34l25-26Z" fill="#ac503c"/>
+<path d="M401 143l24 26v28h-49v-28Z" fill="#df7853"/>
+<path d="M431 145v-19h9v23M401 139h39l27 30h-42Z" fill="#283954"/>
+<path d="M371 168l30-33h40l28 32h-9l-21-23h-28l21 24h-10l-21-23-21 23Z" fill="#fffbef"/>
+<path stroke="#ffdb80" stroke-width="11" d="M392 171v13m16-13v13m33-13v13"/>
+<path d="M435 120q-12-9 0-17t-4-17" stroke="#fff" opacity=".45" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path fill="#e5eff8" d="M0 173Q135 149 288 208Q434 173 540 197V235H0"/>
+<use href="#fir" transform="translate(25 87) scale(2)"/><use href="#fir" transform="translate(78 119) scale(1.35)"/><use href="#fir" transform="translate(110 160) scale(.78)"/>
+<path fill="#fffaf0" d="M0 191Q121 181 249 216Q440 192 540 220V235H0"/>
+<use href="#fir" transform="translate(539 126) scale(1.6)"/>
+</svg>
+<small>RUSSISCH → DEUTSCH</small>
+<h2 lang="ru" id="phrase" aria-live="polite"></h2>
+<button id="hear"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>Vorlesen</button>
+</article>
+<p id="error" role="alert"></p>
+<h3 id="prompt">Was heißt das auf Deutsch?</h3>
+<div id="answers"></div>
+<div class="row" id="footer"><span id="feedback" aria-live="polite"></span><button id="skip">Weiß ich nicht</button><button id="next" hidden>Weiter →</button></div>
+<p id="warning"></p>
+<div id="offline" style="text-align:center;font-size:13px;color:#52647a"></div></main>
+<dialog id="panel"><div class="row"><h3>Dein Lernstand</h3><button class="light" id="closeBtn">Schließen</button></div>
+<details><summary>Lernstand sichern oder übertragen</summary>
+<p>Der Lernstand bleibt lokal in dieser App. Kopiere den Code in deine Notizen oder füge ihn auf einem anderen Gerät ein. Beim Übernehmen bleiben bisherige Erfolge erhalten.</p>
+<input aria-label="Lerncode" id="code" spellcheck="false"><div class="row"><button id="copy" class="light">Kopieren</button><button id="apply" class="primary">Übernehmen</button></div><p id="notice" role="status"></p></details>
+<p id="voiceError" role="alert"></p><p id="total"></p><div id="list"></div></dialog>
+<script>
+const data=[
+  [
+    "Я хочу есть.",
+    "Ich habe Hunger."
+  ],
+  [
+    "Что ты хочешь есть?",
+    "Was willst du essen?"
+  ],
+  [
+    "Поиграем?",
+    "Sollen wir spielen?"
+  ],
+  [
+    "У меня всё хорошо.",
+    "Mir geht’s gut."
+  ],
+  [
+    "Куда мы едем?",
+    "Wohin fahren wir?"
+  ],
+  [
+    "Я хочу пить.",
+    "Ich habe Durst."
+  ],
+  [
+    "Ты хочешь чай?",
+    "Möchtest du Tee?"
+  ],
+  [
+    "Что у нас на ужин?",
+    "Was gibt’s zum Abendessen?"
+  ],
+  [
+    "Очень вкусно!",
+    "Das schmeckt sehr gut!"
+  ],
+  [
+    "Можно мне воды?",
+    "Kann ich Wasser haben?"
+  ],
+  [
+    "Приятного аппетита!",
+    "Guten Appetit!"
+  ],
+  [
+    "Давай готовить вместе.",
+    "Lass uns zusammen kochen."
+  ],
+  [
+    "Как дела?",
+    "Wie geht’s?"
+  ],
+  [
+    "Доброе утро!",
+    "Guten Morgen!"
+  ],
+  [
+    "Спокойной ночи!",
+    "Gute Nacht!"
+  ],
+  [
+    "До завтра!",
+    "Bis morgen!"
+  ],
+  [
+    "Как тебя зовут?",
+    "Wie heißt du?"
+  ],
+  [
+    "Меня зовут Бастиан.",
+    "Ich heiße Bastian."
+  ],
+  [
+    "Большое спасибо!",
+    "Vielen Dank!"
+  ],
+  [
+    "Извини.",
+    "Entschuldige."
+  ],
+  [
+    "Я не понимаю.",
+    "Ich verstehe nicht."
+  ],
+  [
+    "Повтори, пожалуйста.",
+    "Wiederhol das bitte."
+  ],
+  [
+    "Говори помедленнее, пожалуйста.",
+    "Sprich bitte etwas langsamer."
+  ],
+  [
+    "Что это значит?",
+    "Was bedeutet das?"
+  ],
+  [
+    "Где ты?",
+    "Wo bist du?"
+  ],
+  [
+    "Я дома.",
+    "Ich bin zu Hause."
+  ],
+  [
+    "Когда ты придёшь?",
+    "Wann kommst du?"
+  ],
+  [
+    "Сколько сейчас времени?",
+    "Wie spät ist es?"
+  ],
+  [
+    "Пора идти.",
+    "Wir müssen los."
+  ],
+  [
+    "Подожди минутку.",
+    "Warte kurz."
+  ],
+  [
+    "Пойдём гулять?",
+    "Wollen wir spazieren gehen?"
+  ],
+  [
+    "Во что будем играть?",
+    "Was wollen wir spielen?"
+  ],
+  [
+    "Давай посмотрим фильм.",
+    "Lass uns einen Film schauen."
+  ],
+  [
+    "Что ты делаешь?",
+    "Was machst du?"
+  ],
+  [
+    "Ты мне поможешь?",
+    "Hilfst du mir?"
+  ],
+  [
+    "Я хочу спать.",
+    "Ich möchte schlafen."
+  ],
+  [
+    "Мне холодно.",
+    "Mir ist kalt."
+  ],
+  [
+    "Мне жарко.",
+    "Mir ist heiß."
+  ],
+  [
+    "Я тебя люблю.",
+    "Ich liebe dich."
+  ],
+  [
+    "Я скучаю по тебе.",
+    "Ich vermisse dich."
+  ]
+];
+const $=id=>document.getElementById(id), ids=data.map((_,i)=>i), key='russisch-alltag-v1';
+let learned=new Set(), queue=[], review=false, locked=false, speech;
+function storageWarning(){$('warning').textContent='Speichern ist hier gesperrt. Sichere deinen Code unter „Lernstand“.'}
+function save(){try{localStorage.setItem(key,JSON.stringify([...learned]))}catch{storageWarning()}}
+try{
+ const saved=JSON.parse(localStorage.getItem(key)||'[]');
+ learned=new Set(ids.filter(i=>saved.includes(i)));save()
+}catch{storageWarning()}
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+function stopSpeech(){
+ speech=null;
+ window.speechSynthesis?.cancel();
+}
+function speak(i){
+ stopSpeech();
+ const error=$('panel').open ? $('voiceError') : $('error');
+ error.textContent='';
+ const hint='Bitte installiere eine russische Stimme in den Geräteeinstellungen.';
+ if(!window.speechSynthesis){error.textContent=hint;return}
+ const line=new SpeechSynthesisUtterance(data[i][0]);
+ speech=line;
+ line.lang='ru-RU';
+ line.rate=0.85;
+ const voices=speechSynthesis.getVoices().filter(v=>/^ru(-|_|$)/i.test(v.lang));
+ const voice=voices.find(v=>v.localService)||voices[0];
+ if(voice)line.voice=voice;
+ line.onerror=()=>{if(speech===line)error.textContent=hint};
+ speechSynthesis.speak(line)
+}
+function progress(){
+ const n=review?ids.length-queue.length:learned.size;
+ $('mode').textContent=review?'Wiederholt':'Richtig gelöst';
+ $('score').textContent=n+' von '+ids.length;
+ $('bar').style.width=n/ids.length*100+'%'
+}
+function start(repeat=false){
+ review=repeat;queue=review?shuffle([...ids]):ids.filter(i=>!learned.has(i));show()
+}
+function show(){
+ stopSpeech();locked=false;progress();
+ const i=queue[0], done=!queue.length;
+ $('answers').replaceChildren();$('feedback').textContent=$('error').textContent='';
+ $('skip').hidden=$('hear').hidden=done;$('next').hidden=!done;
+ $('phrase').textContent=done?'Молодец!':data[i][0];
+ $('prompt').textContent=done?'Geschafft! Du hast alle Sätze richtig gelöst.':'Was heißt das auf Deutsch?';
+ $('next').textContent=done?'Alle wiederholen ↻':'Weiter →';
+ if(done)return;
+ $('hear').onclick=()=>speak(i);
+ const pool=ids.filter(j=>j!==i&&data[j][1].endsWith('?')===data[i][1].endsWith('?'));
+ shuffle([i,...shuffle(pool).slice(0,3)]).forEach((j,k)=>{
+  const btn=document.createElement('button'),label=document.createElement('b');
+  label.textContent='ABCD'[k];btn.append(label,data[j][1]);btn.dataset.id=j;
+  btn.onclick=()=>answer(j);$('answers').append(btn)
+ })
+}
+function answer(j){
+ if(locked)return;
+ locked=true;const i=queue.shift(),ok=i===j;
+ for(const btn of $('answers').children){
+  btn.disabled=true;
+  if(+btn.dataset.id===i){btn.className='yes';btn.firstChild.textContent='✓'}
+  else if(+btn.dataset.id===j){btn.className='no';btn.firstChild.textContent='×'}
+ }
+ if(ok){learned.add(i);save()}else queue.splice(3,0,i);
+ progress();$('feedback').textContent=ok?'Richtig!':'Kommt noch mal dran.';
+ $('skip').hidden=true;$('next').hidden=false
+}
+$('skip').onclick=()=>answer(-1);
+$('next').onclick=()=>locked?show():start(true);
+function getCode(){
+ return 'RU1-'+ids.filter(i=>i%4===0).map(i=>[0,1,2,3].reduce((v,k)=>v+Number(learned.has(i+k))*2**k,0).toString(16)).join('').toUpperCase()
+}
+function list(){
+ $('code').value=getCode();$('list').replaceChildren();
+ $('total').textContent=learned.size+' von '+ids.length+' richtig · Tippe zum Anhören';
+ data.forEach(([ru,de],i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<span lang="ru">'+ru+'<em lang="de">'+de+'</em></span>'+(learned.has(i)?'✓':'○')+$('hear').querySelector('svg').outerHTML;
+  b.onclick=()=>speak(i);$('list').append(b)
+ })
+}
+$('menu').onclick=()=>{list();$('notice').textContent='';$('panel').showModal()};
+$('closeBtn').onclick=()=>$('panel').close();
+$('panel').onclose=()=>stopSpeech();
+$('copy').onclick=async()=>{
+ $('code').select();
+ try{await navigator.clipboard.writeText($('code').value);$('notice').textContent='Kopiert!'}
+ catch{$('notice').textContent='Halte den Code gedrückt und wähle „Kopieren“.'}
+};
+$('apply').onclick=()=>{
+ const s=$('code').value.trim();
+ if(!/^RU1-[0-9a-f]{10}$/i.test(s)){$('notice').textContent='Bitte prüfe den Code.';return}
+ ids.forEach(i=>{if(parseInt(s[4+Math.floor(i/4)],16)&(1<<(i%4)))learned.add(i)});
+ save();start();list();$('notice').textContent='Lernstand übernommen.'
+};
+start();$('fallback').hidden=true;document.querySelector('main').hidden=false;
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js')
+  .then(()=>navigator.serviceWorker.ready)
+  .then(()=>{$('offline').textContent='✓ Quiz offline verfügbar'})
+  .catch(()=>{$('offline').textContent='Offline-Speicherung nicht verfügbar'})
+}
+</script></html>
